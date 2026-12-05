@@ -112,7 +112,18 @@ jobs:
         env:
           HOMEY_HEADLESS: "1"
           HOMEY_PAT: ${{ secrets.HOMEY_PAT }}
-        run: npx homey app publish
+        # A tag that is pushed again for a version the store already has
+        # (run 16: v0.5.2 was moved to a commit that only changed CI images)
+        # is not a failure: nothing is uploaded, and the job says so.
+        run: |
+          log="$(mktemp)"
+          status=0
+          npx homey app publish 2>&1 | tee "$log" || status=$?
+          if [ "$status" -ne 0 ] && grep -q "has already been published or is currently in review" "$log"; then
+            echo "::notice::This version is already in the Homey App Store - nothing was published."
+            exit 0
+          fi
+          exit "$status"
 
       - name: Release info
         run: echo "Manage the release at https://tools.developer.homey.app/apps/app/com.fladby.amsleser"
