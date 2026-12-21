@@ -1,29 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AmsData } from '../lib/AmsClient';
+import { reading as data } from './reading';
 import {
   capabilityValues, estimateL2Current, meterOk, phaseCurrent,
 } from '../lib/values';
-
-function data(overrides: Partial<AmsData> = {}): AmsData {
-  const phase = {
-    u: 230, i: 2, p: 460, q: 0,
-  };
-  return {
-    w: 1380,
-    ic: 1000.5,
-    ec: 20.25,
-    l1: { ...phase },
-    l2: { ...phase },
-    l3: { ...phase },
-    t: -127,
-    hm: 1,
-    ea: {
-      x: 4.2, t: 5, h: { u: 0.8, p: 0 }, d: { u: 12.3, p: 4.5 },
-    },
-    ...overrides,
-  };
-}
 
 const asMap = (d: AmsData) => new Map(capabilityValues(d));
 
@@ -77,6 +58,18 @@ test('counters are left out until the meter has sent them', () => {
   const v = asMap(data({ ic: 0, ec: 0 }));
   assert.equal(v.has('meter_power.imported'), false);
   assert.equal(v.has('meter_power.exported'), false);
+});
+
+test('the reader\'s own estimate after a restart is not written as the meter counter', () => {
+  const written = (u: number, ic: number, imported?: number) => new Map(
+    capabilityValues(data({ u, ic, ec: 0 }), { imported }),
+  ).has('meter_power.imported');
+  assert.equal(written(60, 0.01, 1000), false);
+  assert.equal(written(600, 0.8), false);
+  assert.equal(written(2000, 1001, 1000), true);
+  // After 70 minutes every meter has sent its counter, also a new one that starts lower.
+  assert.equal(written(4300, 3, 1000), true);
+  assert.equal(capabilityValues(data({ u: 60, ic: 0.01 }), { imported: 1000 }).some(([cap]) => cap === 'meter_power.exported'), false);
 });
 
 test('temperature only with a sensor connected', () => {

@@ -32,6 +32,7 @@ export interface AmsData {
   l3: AmsPhase;
   t: number; // temperature (°C), -127 without a sensor
   hm: number; // HAN status, see meterOk() in values.ts
+  u: number; // the reader's uptime (s)
   ea?: AmsEnergy;
 }
 

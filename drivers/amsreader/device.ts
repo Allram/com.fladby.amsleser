@@ -130,7 +130,7 @@ class AmsReaderDevice extends Homey.Device {
 
   private async update(d: AmsData) {
     const estimateL2 = d.l2.e === true && this.estimateL2;
-    const values = capabilityValues(d, { estimateL2 });
+    const values = capabilityValues(d, { estimateL2, imported: this.getCapabilityValue('meter_power.imported') });
     await this.syncCapabilities(new Set(values.map(([cap]) => cap)), estimateL2, d.w !== 0);
     await Promise.all(values
       .filter(([cap, value]) => this.getCapabilityValue(cap) !== value)

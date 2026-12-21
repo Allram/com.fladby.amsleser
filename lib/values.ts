@@ -34,8 +34,22 @@ export function estimateL2Current(d: AmsData): number {
   return d.w < 0 ? -current : current;
 }
 
+// A meter may send its counters only once an hour (Aidon does). Until the first one arrives after
+// a boot, the reader reports 0 plus its own estimate of the energy since then, and writing that
+// would make Homey Energy see a reset. 70 minutes of uptime covers the wait, also for a new meter
+// that starts lower. Without an earlier value, up to 108 kW since boot counts as the estimate.
+export function counterReady(d: AmsData, previous?: number | null): boolean {
+  if (d.ic <= 0) return false;
+  if (d.u >= 4200) return true;
+  return previous == null ? d.ic >= d.u * 0.03 : d.ic >= previous - 1;
+}
+
 // The capability values one /data.json reading gives, as [capability, value] pairs.
-export function capabilityValues(d: AmsData, options: { estimateL2?: boolean } = {}): [string, number][] {
+export function capabilityValues(
+  d: AmsData,
+  // imported: the import counter the device has now.
+  options: { estimateL2?: boolean; imported?: number | null } = {},
+): [string, number][] {
   // Power is import minus export, so it goes negative while solar panels export.
   const values: [string, number][] = [
     ['measure_power', d.w],
@@ -52,9 +66,7 @@ export function capabilityValues(d: AmsData, options: { estimateL2?: boolean } =
   if (phases.some(hasPower)) {
     phases.forEach((phase, n) => values.push([`measure_power.l${n + 1}`, phase.p - phase.q]));
   }
-  // Meters such as Aidon only send the counters once an hour, and the firmware reports 0
-  // until the first one arrives. Writing that 0 would make Homey Energy see a reset.
-  if (d.ic > 0) {
+  if (counterReady(d, options.imported)) {
     values.push(['meter_power.imported', d.ic]);
     values.push(['meter_power.exported', d.ec]);
   }
