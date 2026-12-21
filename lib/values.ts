@@ -65,9 +65,8 @@ export function estimateL2Current(d: AmsData): number {
 // would make Homey Energy see a reset. 70 minutes of uptime covers the wait, also for a new meter
 // that starts lower. Without an earlier value, up to 108 kW since boot counts as the estimate.
 export function counterReady(d: AmsData, previous?: number | null): boolean {
-  if (d.ic <= 0) return false;
-  if (d.u >= 4200) return true;
-  return previous == null ? d.ic >= d.u * 0.03 : d.ic >= previous - 1;
+  const estimate = d.u < 4200 && (previous == null ? d.ic < d.u * 0.03 : d.ic < previous - 1);
+  return d.ic > 0 && !estimate;
 }
 
 // The capability values one /data.json reading gives, as [capability, value] pairs.

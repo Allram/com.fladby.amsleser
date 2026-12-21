@@ -69,6 +69,8 @@ test('the reader\'s own estimate after a restart is not written as the meter cou
   assert.equal(written(2000, 1001, 1000), true);
   // After 70 minutes every meter has sent its counter, also a new one that starts lower.
   assert.equal(written(4300, 3, 1000), true);
+  // A reading without the uptime is taken at its word.
+  assert.equal(written(undefined as unknown as number, 3), true);
   assert.equal(capabilityValues(data({ u: 60, ic: 0.01 }), { imported: 1000 }).some(([cap]) => cap === 'meter_power.exported'), false);
 });
 
