@@ -1,5 +1,5 @@
 import Homey from 'homey';
-import { AmsClient, AmsData } from '../../lib/AmsClient';
+import { AmsClient, AmsData, cleanHost } from '../../lib/AmsClient';
 import { AmsError } from '../../lib/AmsError';
 import {
   capabilityValues, eaReady, hasPhases, meterOk, OPTIONAL_CAPABILITIES,
@@ -62,7 +62,7 @@ class AmsReaderDevice extends Homey.Device {
   // an address the user entered; without one, the new address must answer as the same reader.
   private async updateAddress(address: string) {
     if (!address) return;
-    if (address === this.getSetting('address')) {
+    if (address === cleanHost(this.getSetting('address'))) {
       await this.unsetWarning().catch(this.error);
       return;
     }

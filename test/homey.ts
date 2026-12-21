@@ -14,6 +14,8 @@ modules._load = function stubbed(request, ...rest) {
 const manifest = require('../../drivers/amsreader/driver.compose.json');
 const locale = require('../../locales/no.json');
 
+const translate = (key: string) => key.split('.').reduce((node: any, part) => node?.[part], locale) ?? key;
+
 // A device with what the code uses of Homey.Device, holding its values in memory.
 export function fakeDevice(overrides: {
   settings?: object; values?: Record<string, unknown>; capabilities?: string[];
@@ -32,7 +34,7 @@ export function fakeDevice(overrides: {
   Object.assign(device, {
     driver: { manifest },
     homey: {
-      __: (key: string) => key.split('.').reduce((node: any, part) => node?.[part], locale) ?? key,
+      __: translate,
       setInterval: () => 1,
       clearInterval: () => {},
       flow: {
@@ -74,4 +76,28 @@ export function fakeDevice(overrides: {
   return {
     device, settings, values, log,
   };
+}
+
+// The driver's pair handlers. discovered holds the addresses each discovery strategy has found,
+// devices the ones already added.
+export async function fakeDriver({ discovered = {}, devices = [] }: {
+  discovered?: Record<string, { address: string; id: string }[]>; devices?: ReturnType<typeof fakeDevice>[];
+} = {}) {
+  const Driver = require('../drivers/amsreader/driver');
+  const driver = new Driver();
+  const handlers: Record<string, (data?: unknown) => Promise<any>> = {};
+  Object.assign(driver, {
+    homey: {
+      __: translate,
+      discovery: { getStrategy: (id: string) => ({ getDiscoveryResults: () => ({ ...discovered[id] }) }) },
+    },
+    error: () => {},
+    getDevices: () => devices.map(({ device }) => device),
+  });
+  await driver.onPair({
+    setHandler: (name: string, handler: (data?: unknown) => Promise<any>) => {
+      handlers[name] = handler;
+    },
+  });
+  return { discover: () => handlers.discover(), connect: (data: unknown) => handlers.connect(data) };
 }

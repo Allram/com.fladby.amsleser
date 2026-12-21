@@ -44,13 +44,18 @@ export interface AmsSysinfo {
 
 const TIMEOUT_MS = 10000;
 
+// The host of an address as typed: the browser's address bar gives "http://192.168.1.50/".
+export function cleanHost(address: string): string {
+  return address.trim().replace(/^https?:\/\//i, '').replace(/[/?#].*$/, '');
+}
+
 export class AmsClient {
   private readonly host: string;
   private readonly headers: Record<string, string> = {};
   private readonly timeoutMs: number;
 
   constructor(host: string, username = '', password = '', timeoutMs = TIMEOUT_MS) {
-    this.host = host;
+    this.host = cleanHost(host);
     this.timeoutMs = timeoutMs;
     if (username) this.headers.Authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
   }

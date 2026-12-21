@@ -1,5 +1,5 @@
 import Homey from 'homey';
-import { AmsClient } from '../../lib/AmsClient';
+import { AmsClient, cleanHost } from '../../lib/AmsClient';
 import { AmsError } from '../../lib/AmsError';
 
 interface ConnectRequest {
@@ -74,7 +74,7 @@ class AmsReaderDriver extends Homey.Driver {
     session.setHandler('connect', async ({
       address, username = '', password = '', ssdpId, discovered = false, name,
     }: ConnectRequest) => {
-      const host = address.trim();
+      const host = cleanHost(address);
       const client = new AmsClient(host, username, password);
       // One request at a time: the reader serves a single client.
       let sysinfo;
