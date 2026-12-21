@@ -21,3 +21,23 @@ export function reading(overrides: Partial<AmsData> = {}): AmsData {
     ...overrides,
   };
 }
+
+const dead = {
+  u: 0, i: 0, p: 0, q: 0,
+};
+
+// The first reading after the reader has booted, before anything has come from the meter.
+export const booting = (overrides: Partial<AmsData> = {}) => reading({
+  w: 0,
+  ic: 0,
+  ec: 0,
+  l1: { ...dead },
+  l2: { ...dead },
+  l3: { ...dead },
+  hm: 2,
+  u: 20,
+  ea: {
+    x: 7.3, t: 5, h: { u: 0, p: 0 }, d: { u: 0, p: 0 },
+  },
+  ...overrides,
+});

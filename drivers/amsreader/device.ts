@@ -1,7 +1,9 @@
 import Homey from 'homey';
 import { AmsClient, AmsData } from '../../lib/AmsClient';
 import { AmsError } from '../../lib/AmsError';
-import { capabilityValues, meterOk, OPTIONAL_CAPABILITIES } from '../../lib/values';
+import {
+  capabilityValues, eaReady, hasPhases, meterOk, OPTIONAL_CAPABILITIES,
+} from '../../lib/values';
 
 // The device is marked unavailable after this many polls in a row fail.
 const MAX_FAILURES = 3;
@@ -131,7 +133,7 @@ class AmsReaderDevice extends Homey.Device {
   private async update(d: AmsData) {
     const estimateL2 = d.l2.e === true && this.estimateL2;
     const values = capabilityValues(d, { estimateL2, imported: this.getCapabilityValue('meter_power.imported') });
-    await this.syncCapabilities(new Set(values.map(([cap]) => cap)), estimateL2, d.w !== 0);
+    await this.syncCapabilities(new Set(values.map(([cap]) => cap)), estimateL2, d);
     await Promise.all(values
       .filter(([cap, value]) => this.getCapabilityValue(cap) !== value)
       .map(([cap, value]) => this.setCapabilityValue(cap, value)));
@@ -141,13 +143,15 @@ class AmsReaderDevice extends Homey.Device {
   // Adds the optional capabilities this reading has a value for. Only L2 current is removed
   // again, since it goes for good (no estimate on an IT network); the others can be missing
   // from a single reading, and removing a capability deletes its Insights history.
-  private async syncCapabilities(present: Set<string>, estimateL2: boolean, powerFlows: boolean) {
+  private async syncCapabilities(present: Set<string>, estimateL2: boolean, d: AmsData) {
     for (const cap of OPTIONAL_CAPABILITIES) {
       if (present.has(cap) && !this.hasCapability(cap)) await this.addCapability(cap);
     }
-    // 0.2.0 added power per phase to every device. A meter that sends none while power flows
-    // never will.
-    if (powerFlows && !present.has('measure_power.l1')) {
+    // A reading without voltages says nothing about the phases.
+    if (!hasPhases(d)) return;
+    // 0.2.0 added power per phase to every device. Tiles that have never had a value while power
+    // flows never will.
+    if (d.w !== 0 && !present.has('measure_power.l1') && this.getCapabilityValue('measure_power.l1') === null) {
       for (const cap of ['measure_power.l1', 'measure_power.l2', 'measure_power.l3']) {
         if (this.hasCapability(cap)) await this.removeCapability(cap);
       }
@@ -173,7 +177,7 @@ class AmsReaderDevice extends Homey.Device {
       if (this.meterWasOk === false && ok) await this.trigger('meter_restored', {});
       this.meterWasOk = ok;
     }
-    if (!d.ea) return;
+    if (!eaReady(d)) return;
 
     const usage = d.ea.h.u;
     // A lower value than last time means a new hour has started.

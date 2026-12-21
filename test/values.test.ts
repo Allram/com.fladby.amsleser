@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AmsData } from '../lib/AmsClient';
-import { reading as data } from './reading';
+import { booting, reading as data } from './reading';
 import {
   capabilityValues, estimateL2Current, meterOk, phaseCurrent,
 } from '../lib/values';
@@ -108,4 +108,28 @@ test('L2 current is estimated on IT networks when asked for', () => {
       u: 230, i: 5, p: 0, q: 0,
     },
   })), 5);
+});
+
+test('nothing is measured in the first reading after the reader has booted', () => {
+  assert.deepEqual(capabilityValues(booting(), { estimateL2: true }), []);
+  assert.equal(meterOk(booting()), undefined);
+  assert.equal(meterOk(booting({ hm: 3 })), false);
+});
+
+test('power without voltages (pulse meters) is power, not zero volts', () => {
+  const v = asMap(booting({ w: 750, hm: 1 }));
+  assert.equal(v.get('measure_power'), 750);
+  assert.equal(v.has('measure_voltage.l1'), false);
+  assert.equal(v.has('measure_current.l1'), false);
+});
+
+test('energy accounting is left out until the capacity step is worked out', () => {
+  const v = asMap(data({
+    ea: {
+      x: 7.3, t: 5, h: { u: 0, p: 0 }, d: { u: 0, p: 0 },
+    },
+  }));
+  assert.equal(v.has('ams_threshold'), false);
+  assert.equal(v.has('ams_day_import'), false);
+  assert.equal(v.get('measure_power'), 1380);
 });

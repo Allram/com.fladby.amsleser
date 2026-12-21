@@ -1,4 +1,4 @@
-import { AmsData, AmsPhase } from './AmsClient';
+import { AmsData, AmsEnergy, AmsPhase } from './AmsClient';
 
 function hasPower(phase: AmsPhase): boolean {
   return phase.p !== 0 || phase.q !== 0;
@@ -13,10 +13,28 @@ export function phaseCurrent(phase: AmsPhase, totalPower: number): number {
   return power < 0 ? -current : current;
 }
 
+// Without any voltage there is nothing per phase from the meter: the reader has just booted, or
+// the meter only counts pulses.
+export function hasPhases(d: AmsData): boolean {
+  return [d.l1, d.l2, d.l3].some((phase) => phase.u > 0);
+}
+
+// Whether the total power is a measurement and not the empty value the reader boots with.
+function hasTotal(d: AmsData): boolean {
+  return hasPhases(d) || d.w !== 0;
+}
+
+// After a boot the reader reports the lowest capacity step and nothing used until it has worked
+// them out. A step it has worked out is never below the month's average.
+export function eaReady(d: AmsData): d is AmsData & { ea: AmsEnergy } {
+  return d.ea !== undefined && hasTotal(d) && d.ea.x <= d.ea.t;
+}
+
 // HAN status from /data.json: 1 data within 15 s, 2 within 30 s or waiting for the first frame
 // after boot, 3 no data or error. Firmware before 2.6 used 0 for the wait after boot.
 export function meterOk(d: AmsData): boolean | undefined {
-  return d.hm === 0 ? undefined : d.hm <= 2;
+  if (d.hm === 0 || (d.hm === 2 && !hasTotal(d))) return undefined;
+  return d.hm <= 2;
 }
 
 // Capabilities that depend on the meter and the reader: on a device only while a reading has
@@ -50,17 +68,20 @@ export function capabilityValues(
   // imported: the import counter the device has now.
   options: { estimateL2?: boolean; imported?: number | null } = {},
 ): [string, number][] {
+  const values: [string, number][] = [];
   // Power is import minus export, so it goes negative while solar panels export.
-  const values: [string, number][] = [
-    ['measure_power', d.w],
-    ['measure_voltage.l1', d.l1.u],
-    ['measure_voltage.l2', d.l2.u],
-    ['measure_voltage.l3', d.l3.u],
-    ['measure_current.l1', phaseCurrent(d.l1, d.w)],
-    ['measure_current.l3', phaseCurrent(d.l3, d.w)],
-  ];
-  if (!d.l2.e) values.push(['measure_current.l2', phaseCurrent(d.l2, d.w)]);
-  else if (options.estimateL2) values.push(['measure_current.l2', estimateL2Current(d)]);
+  if (hasTotal(d)) values.push(['measure_power', d.w]);
+  if (hasPhases(d)) {
+    values.push(
+      ['measure_voltage.l1', d.l1.u],
+      ['measure_voltage.l2', d.l2.u],
+      ['measure_voltage.l3', d.l3.u],
+      ['measure_current.l1', phaseCurrent(d.l1, d.w)],
+      ['measure_current.l3', phaseCurrent(d.l3, d.w)],
+    );
+    if (!d.l2.e) values.push(['measure_current.l2', phaseCurrent(d.l2, d.w)]);
+    else if (options.estimateL2) values.push(['measure_current.l2', estimateL2Current(d)]);
+  }
   // Not all meters send power per phase (Aidon does not); the firmware then reports 0.
   const phases = [d.l1, d.l2, d.l3];
   if (phases.some(hasPower)) {
@@ -70,7 +91,7 @@ export function capabilityValues(
     values.push(['meter_power.imported', d.ic]);
     values.push(['meter_power.exported', d.ec]);
   }
-  if (d.ea) {
+  if (eaReady(d)) {
     values.push(['ams_hour_usage', d.ea.h.u]);
     values.push(['ams_day_import', d.ea.d.u]);
     values.push(['ams_day_export', d.ea.d.p]);
