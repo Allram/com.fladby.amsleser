@@ -110,7 +110,7 @@ class AmsReaderDriver extends Homey.Driver {
         sysinfo = await client.getSysinfo();
         await client.getData();
         // Without an id there is nothing to tell this reader from another by.
-        if (!sysinfo?.chipId && !sysinfo?.mac) throw new AmsError('not_reader', cleanHost(address));
+        if (!sysinfo?.chipId && !sysinfo?.mac) throw new AmsError('not_reader', host);
       } catch (err) {
         if (!(err instanceof AmsError)) throw err;
         const code = pairErrorCode(err, discovered, username !== '');

@@ -116,6 +116,14 @@ test('nothing is measured in the first reading after the reader has booted', () 
   assert.equal(meterOk(booting({ hm: 3 })), false);
 });
 
+test('current from a meter that sends no voltage is still a measurement', () => {
+  const phase = {
+    u: 0, i: 3, p: 690, q: 0,
+  };
+  const v = asMap(data({ l1: { ...phase }, l2: { ...phase }, l3: { ...phase } }));
+  assert.equal(v.get('measure_current.l1'), 3);
+});
+
 test('power without voltages (pulse meters) is power, not zero volts', () => {
   const v = asMap(booting({ w: 750, hm: 1 }));
   assert.equal(v.get('measure_power'), 750);

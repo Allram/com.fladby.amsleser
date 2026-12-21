@@ -158,11 +158,11 @@ class AmsReaderDevice extends Homey.Device {
     for (const cap of OPTIONAL_CAPABILITIES) {
       if (present.has(cap) && !this.hasCapability(cap)) await this.addCapability(cap);
     }
-    // A reading without voltages says nothing about the phases.
+    // A reading without anything per phase says nothing about the phases.
     if (!hasPhases(d)) return;
     // 0.2.0 added power per phase to every device. Tiles that have never had a value while power
     // flows never will.
-    if (d.w !== 0 && !present.has('measure_power.l1') && this.getCapabilityValue('measure_power.l1') === null) {
+    if (d.w !== 0 && !present.has('measure_power.l1') && this.getCapabilityValue('measure_power.l1') == null) {
       for (const cap of ['measure_power.l1', 'measure_power.l2', 'measure_power.l3']) {
         if (this.hasCapability(cap)) await this.removeCapability(cap);
       }

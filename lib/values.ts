@@ -13,10 +13,10 @@ export function phaseCurrent(phase: AmsPhase, totalPower: number): number {
   return power < 0 ? -current : current;
 }
 
-// Without any voltage there is nothing per phase from the meter: the reader has just booted, or
-// the meter only counts pulses.
+// Without any voltage or current there is nothing per phase from the meter: the reader has just
+// booted, or the meter only counts pulses. Some meters send current but no voltage.
 export function hasPhases(d: AmsData): boolean {
-  return [d.l1, d.l2, d.l3].some((phase) => phase.u > 0);
+  return [d.l1, d.l2, d.l3].some((phase) => phase.u > 0 || phase.i !== 0);
 }
 
 // Whether the total power is a measurement and not the empty value the reader boots with.
