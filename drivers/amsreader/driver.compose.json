@@ -116,8 +116,8 @@
       },
       "value": "",
       "hint": {
-        "en": "The address of the AMS reader on your network. Readers found automatically follow a new address by themselves.",
-        "no": "Adressen til AMS-leseren på nettverket. Lesere som ble funnet automatisk, følger selv med når adressen endrer seg."
+        "en": "The address of the AMS reader on your network. A reader without a password that was found automatically usually follows to a new address by itself. If it has a password, change the address here.",
+        "no": "Adressen til AMS-leseren på nettverket. En leser uten passord som ble funnet automatisk, følger vanligvis selv med til en ny adresse. Har den passord, må du endre adressen her."
       }
     },
     {
