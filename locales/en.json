@@ -2,7 +2,7 @@
   "pair": {
     "searching": "Looking for AMS readers on your network …",
     "found_one": "Found one AMS reader on your network. Tap it to add it.",
-    "found_many": "Found {{count}} AMS readers on your network. Tap the reader to add.",
+    "found_many": "Found __count__ AMS readers on your network. Tap the reader to add.",
     "none_found": "No AMS readers were found automatically. Enter the address below.",
     "other_address": "Use another address",
     "intro": "Look in your router or its app for a device named “ams-…”, under connected devices.",
@@ -15,25 +15,25 @@
     "failed": "Could not add the AMS reader.",
     "default_name": "AMS reader",
     "search_again": "Search again",
-    "connecting_to": "Connecting to {{name}} …",
+    "connecting_to": "Connecting to __name__ …",
     "address_missing": "Enter the address of the reader first.",
     "found_one_short": "Found one AMS reader on your network.",
-    "found_many_short": "Found {{count}} AMS readers on your network.",
+    "found_many_short": "Found __count__ AMS readers on your network.",
     "login_needed": "The reader needs a username and password.",
     "login_hint": "Set under “Security” in the settings on the reader's web page."
   },
   "errors": {
-    "timeout": "No answer from {{host}}. Check the IP address, and that the reader is powered and on the same network as Homey.",
-    "unreachable": "Could not reach {{host}}. Check the IP address, and that the reader is powered and on the same network as Homey.",
+    "timeout": "No answer from __host__. Check the IP address, and that the reader is powered and on the same network as Homey.",
+    "unreachable": "Could not reach __host__. Check the IP address, and that the reader is powered and on the same network as Homey.",
     "auth": "Wrong username or password for the reader's web page.",
-    "not_reader": "{{host}} answered, but does not look like an AMS reader.",
-    "auth_required": "{{host}} is password protected. Enter the username and password you use for the reader's web page.",
-    "found_unreachable": "{{host}} was found on your network but did not answer just now. Wait a moment and try again, or check that the reader has power."
+    "not_reader": "__host__ answered, but does not look like an AMS reader.",
+    "auth_required": "__host__ is password protected. Enter the username and password you use for the reader's web page.",
+    "found_unreachable": "__host__ was found on your network but did not answer just now. Wait a moment and try again, or check that the reader has power."
   },
   "capabilities": {
     "l2_estimated": "Current L2, estimated"
   },
   "warnings": {
-    "moved_login": "The reader seems to have moved to {{address}}. It has a password, so the address is not changed automatically. Check the address in the settings."
+    "moved_login": "The reader seems to have moved to __address__. It has a password, so the address is not changed automatically. Check the address in the settings."
   }
 }
