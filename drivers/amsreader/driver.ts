@@ -62,6 +62,7 @@ class AmsReaderDriver extends Homey.Driver {
       const devices: Homey.Device[] = this.getDevices();
       const ids = devices.map((device) => device.getData().id);
       const addresses = devices.map((device) => cleanHost(device.getSetting('address')));
+      const ssdpIds = devices.map((device) => device.getStoreValue('ssdpId'));
       let added = 0;
       await Promise.all([...found]
         .filter(([address]) => !isIPv6(address))
@@ -71,9 +72,11 @@ class AmsReaderDriver extends Homey.Driver {
             sysinfo = await new AmsClient(address, '', '', DISCOVER_TIMEOUT_MS).getSysinfo();
           } catch (err) {
             // A password protected reader tells nothing about itself, so it is listed by its
-            // address. Connecting then asks for the login.
+            // address. Connecting then asks for the login. A device may know it by that address,
+            // by its SSDP id (it has moved since) or by its host name.
             if (err instanceof AmsError && err.code === 'auth') {
-              if (addresses.includes(address)) added++;
+              const hosts = name ? [address, name, `${name}.local`] : [address];
+              if (hosts.some((host) => addresses.includes(host)) || (ssdpId && ssdpIds.includes(ssdpId))) added++;
               else readers.set(address, { address, ssdpId, name: name || address });
             }
             return;

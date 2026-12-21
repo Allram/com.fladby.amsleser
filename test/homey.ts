@@ -18,7 +18,7 @@ const translate = (key: string) => key.split('.').reduce((node: any, part) => no
 
 // A device with what the code uses of Homey.Device, holding its values in memory.
 export function fakeDevice(overrides: {
-  settings?: object; values?: Record<string, unknown>; capabilities?: string[];
+  settings?: object; values?: Record<string, unknown>; capabilities?: string[]; ssdpId?: string;
 } = {}) {
   const Device = require('../drivers/amsreader/device');
   const device = new Device();
@@ -49,7 +49,7 @@ export function fakeDevice(overrides: {
     getSettings: () => ({ ...settings }),
     getSetting: (key: string) => settings[key],
     setSettings: async (changed: object) => Object.assign(settings, changed),
-    getStoreValue: () => undefined,
+    getStoreValue: (key: string) => (key === 'ssdpId' ? overrides.ssdpId : undefined),
     hasCapability: (cap: string) => caps.has(cap),
     addCapability: async (cap: string) => {
       caps.add(cap);

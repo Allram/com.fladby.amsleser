@@ -46,14 +46,26 @@ test('a password protected reader is listed, and asks for its login', async () =
 
 test('readers that are already added are counted, not listed', async () => {
   const open = await reader();
-  const locked = await serve((req, res) => {
+  const ask401 = () => serve((req, res) => {
     res.writeHead(401).end();
   });
+  // Locked readers are known by their address, by their SSDP id after moving to a new one, or by
+  // the name a device is set up with.
+  const [locked, moved, named, local] = [await ask401(), await ask401(), await ask401(), await ask401()];
   const { discover } = await fakeDriver({
-    discovered: { amsreader: [{ address: open, id: 'uuid:1' }, { address: locked, id: 'uuid:2' }] },
-    devices: [fakeDevice(), fakeDevice({ settings: { address: locked } })],
+    discovered: {
+      amsreader: [{ address: open, id: 'uuid:1' }, { address: locked, id: 'uuid:2' }, { address: moved, id: 'uuid:3' }],
+      'amsreader-mdns': [{ address: named, id: 'ams-3c4d' }, { address: local, id: 'ams-5e6f' }],
+    },
+    devices: [
+      fakeDevice(),
+      fakeDevice({ settings: { address: locked } }),
+      fakeDevice({ ssdpId: 'uuid:3' }),
+      fakeDevice({ settings: { address: 'ams-3c4d' } }),
+      fakeDevice({ settings: { address: 'ams-5e6f.local' } }),
+    ],
   });
-  assert.deepEqual(await discover(), { readers: [], added: 2 });
+  assert.deepEqual(await discover(), { readers: [], added: 5 });
 });
 
 test('an address that never answers holds up the search for 4 seconds, not 10', { timeout: 20000 }, async () => {
