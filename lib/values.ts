@@ -37,6 +37,14 @@ export function meterOk(d: AmsData): boolean | undefined {
   return d.hm <= 2;
 }
 
+// The firmware sends x with one decimal, but the hours it is the average of with two. Summed as
+// whole 10 Wh and rounded down, as the firmware does itself for /tariff.json.
+function monthMax({ x, p = [] }: AmsEnergy): number {
+  const peaks = p.filter((peak) => peak > 0);
+  if (peaks.length === 0) return x;
+  return Math.floor(peaks.reduce((sum, peak) => sum + Math.round(peak * 100), 0) / peaks.length) / 100;
+}
+
 // Capabilities that depend on the meter and the reader: on a device only while a reading has
 // a value for them. The rest of the driver's capabilities are always there.
 export const OPTIONAL_CAPABILITIES = [
@@ -95,7 +103,7 @@ export function capabilityValues(
     values.push(['ams_hour_usage', d.ea.h.u]);
     values.push(['ams_day_import', d.ea.d.u]);
     values.push(['ams_day_export', d.ea.d.p]);
-    values.push(['ams_month_max', d.ea.x]);
+    values.push(['ams_month_max', monthMax(d.ea)]);
     values.push(['ams_threshold', d.ea.t]);
   }
   // The firmware reports -127 when no temperature sensor is connected.

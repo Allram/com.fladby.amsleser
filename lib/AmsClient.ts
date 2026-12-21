@@ -18,6 +18,7 @@ export interface AmsPeriod {
 
 export interface AmsEnergy {
   x: number; // average of this month's highest hours (kW), the base for the capacity step
+  p?: number[]; // those hours (kW, two decimals; 0 when not there yet)
   t: number; // current capacity step (kW)
   h: AmsPeriod; // this hour
   d: AmsPeriod; // today

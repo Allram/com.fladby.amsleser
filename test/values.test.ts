@@ -133,3 +133,15 @@ test('energy accounting is left out until the capacity step is worked out', () =
   assert.equal(v.has('ams_day_import'), false);
   assert.equal(v.get('measure_power'), 1380);
 });
+
+test('the month average has two decimals, from the peaks', () => {
+  const monthMax = (p?: number[]) => asMap(data({
+    ea: {
+      x: 3.1, p, t: 5, h: { u: 0.8, p: 0 }, d: { u: 12.3, p: 4.5 },
+    },
+  })).get('ams_month_max');
+  assert.equal(monthMax([3.12, 3.05, 3.08]), 3.08);
+  assert.equal(monthMax([3.12, 0, 0]), 3.12);
+  assert.equal(monthMax(), 3.1);
+  assert.equal(monthMax([0, 0, 0]), 3.1);
+});
