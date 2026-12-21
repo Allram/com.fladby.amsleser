@@ -151,8 +151,8 @@
           }
         ],
         "hint": {
-          "en": "The capacity step is set up on the reader and follows the average of the highest hours this month.",
-          "no": "Effekttrinnene settes opp på leseren og følger snittet av månedens høyeste timer."
+          "en": "The capacity steps are set up on the reader. The step follows the average of the highest hours this month and is updated when an hour has ended.",
+          "no": "Effekttrinnene settes opp på leseren. Trinnet følger snittet av månedens høyeste timer og oppdateres når en time er ferdig."
         },
         "args": [
           {
@@ -356,7 +356,7 @@
           "id": "poll_interval",
           "type": "number",
           "label": {
-            "en": "Poll interval",
+            "en": "Update interval",
             "no": "Oppdateringsintervall"
           },
           "units": {
@@ -367,8 +367,8 @@
           "min": 5,
           "max": 300,
           "hint": {
-            "en": "How often Homey reads the reader. The meter sends new values every 2 to 10 seconds.",
-            "no": "Hvor ofte Homey leser av leseren. Måleren sender nye verdier hvert 2. til 10. sekund."
+            "en": "How often Homey fetches new values from the reader. The meter sends new values every 2 to 10 seconds.",
+            "no": "Hvor ofte Homey henter nye verdier fra leseren. Måleren sender nye verdier hvert 2. til 10. sekund."
           }
         },
         {

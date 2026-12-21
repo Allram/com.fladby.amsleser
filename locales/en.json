@@ -2,7 +2,7 @@
   "pair": {
     "searching": "Looking for AMS readers on your network …",
     "found_one": "Found one AMS reader on your network. Tap it to add it.",
-    "found_many": "Found __count__ AMS readers on your network. Tap the reader to add.",
+    "found_many": "Found __count__ AMS readers on your network. Tap the one you want to add.",
     "none_found": "No AMS readers were found automatically. Enter the address below.",
     "only_added": "The AMS readers on your network are already added. Enter the address below to add another.",
     "other_address": "Use another address",
@@ -25,8 +25,8 @@
     "login_hint": "Set under “Security” in the settings on the reader's web page."
   },
   "errors": {
-    "timeout": "No answer from __host__. Check the IP address, and that the reader is powered and on the same network as Homey.",
-    "unreachable": "Could not reach __host__. Check the IP address, and that the reader is powered and on the same network as Homey.",
+    "timeout": "No answer from __host__. Check the address, and that the reader is powered and on the same network as Homey.",
+    "unreachable": "Could not reach __host__. Check the address, and that the reader is powered and on the same network as Homey.",
     "auth": "Wrong username or password for the reader's web page.",
     "auth_device": "The reader needs the right username and password. Enter them in the device settings.",
     "not_reader": "__host__ answered, but does not look like an AMS reader.",

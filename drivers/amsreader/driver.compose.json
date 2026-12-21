@@ -146,7 +146,7 @@
       "id": "poll_interval",
       "type": "number",
       "label": {
-        "en": "Poll interval",
+        "en": "Update interval",
         "no": "Oppdateringsintervall"
       },
       "units": {
@@ -157,8 +157,8 @@
       "min": 5,
       "max": 300,
       "hint": {
-        "en": "How often Homey reads the reader. The meter sends new values every 2 to 10 seconds.",
-        "no": "Hvor ofte Homey leser av leseren. Måleren sender nye verdier hvert 2. til 10. sekund."
+        "en": "How often Homey fetches new values from the reader. The meter sends new values every 2 to 10 seconds.",
+        "no": "Hvor ofte Homey henter nye verdier fra leseren. Måleren sender nye verdier hvert 2. til 10. sekund."
       }
     },
     {
