@@ -55,3 +55,13 @@ test('readers that are already added are counted, not listed', async () => {
   });
   assert.deepEqual(await discover(), { readers: [], added: 2 });
 });
+
+test('an address that never answers holds up the search for 4 seconds, not 10', { timeout: 20000 }, async () => {
+  const silent = await serve(() => {});
+  const { discover } = await fakeDriver({
+    discovered: { amsreader: [{ address: await reader(), id: 'uuid:1' }, { address: silent, id: 'uuid:2' }] },
+  });
+  const started = Date.now();
+  assert.equal((await discover()).readers.length, 1);
+  assert.ok(Date.now() - started < 6000);
+});

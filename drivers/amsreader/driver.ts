@@ -2,6 +2,10 @@ import Homey from 'homey';
 import { AmsClient, cleanHost } from '../../lib/AmsClient';
 import { AmsError } from '../../lib/AmsError';
 
+// Shorter than the client's own deadline: the pairing page shows nothing until every address has
+// answered or given up, and a reader on weak Wi-Fi can take a couple of seconds.
+const DISCOVER_TIMEOUT_MS = 4000;
+
 interface ConnectRequest {
   address: string;
   username?: string;
@@ -64,7 +68,7 @@ class AmsReaderDriver extends Homey.Driver {
         .map(async ([address, { name, ssdpId }]) => {
           let sysinfo;
           try {
-            sysinfo = await new AmsClient(address).getSysinfo();
+            sysinfo = await new AmsClient(address, '', '', DISCOVER_TIMEOUT_MS).getSysinfo();
           } catch (err) {
             // A password protected reader tells nothing about itself, so it is listed by its
             // address. Connecting then asks for the login.
