@@ -5,3 +5,5 @@ tsconfig.test.json
 .forgejo/
 CLAUDE.md
 SECURITY.md
+package-lock.json
+README.md
