@@ -6,7 +6,7 @@ Homey app (SDK 3, TypeScript) that reads an AMS reader (Utilitech amsreader-firm
 - `lib/AmsClient.ts`: HTTP client for `/data.json` and `/sysinfo.json`. `lib/values.ts`: turns readings into capability values. `lib/AmsError.ts`: error codes.
 - `drivers/amsreader/`: `driver.ts` (discovery and pairing), `device.ts` (polling, address changes), `pair/connect.html`, flow compose files.
 - `.homeycompose/` is the source for `app.json` (generated, committed): keep both in step. Discovery rules are in `.homeycompose/discovery`.
-- `test/values.test.ts`: the only test file; the polling and pairing code is not covered.
+- `test/`: `values`, `client`, `device`, `driver`, `error` and `locales`. `test/homey.ts` stands in for the `homey` module, `test/server.ts` for a reader. The pairing page itself has no tests.
 
 ## Kommandoer
 ```
