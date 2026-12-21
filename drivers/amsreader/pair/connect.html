@@ -193,6 +193,11 @@
       connectButton.insertAdjacentElement('beforebegin', login);
     }
 
+    function buttonBusy(button, on) {
+      button.classList.toggle('is-loading', on);
+      button.textContent = Homey.__(on ? 'pair.connecting' : 'pair.connect');
+    }
+
     // While one request runs nothing else can start one: the reader serves a single client.
     function setBusy(on, text) {
       busy = on;
@@ -308,7 +313,6 @@
         readerList.appendChild(item);
       });
       readerList.hidden = false;
-      if (manual.hidden) showManual.hidden = false;
     }
 
     function discover(moveFocus) {
@@ -369,11 +373,9 @@
           username: username.value.trim(),
           password: password.value,
         }, Homey.__('pair.connecting_to', { name: reader.name }), function () {
-          loginConnect.classList.add('is-loading');
-          loginConnect.textContent = Homey.__('pair.connecting');
+          buttonBusy(loginConnect, true);
         }, function () {
-          loginConnect.classList.remove('is-loading');
-          loginConnect.textContent = Homey.__('pair.connect');
+          buttonBusy(loginConnect, false);
         }, function (err) {
           showError(err.message, loginConnect, 'beforebegin');
           if (err.code === 'auth') wrongLogin();
@@ -394,11 +396,9 @@
         username: loginFor ? '' : username.value.trim(),
         password: loginFor ? '' : password.value,
       }, Homey.__('pair.connecting_to', { name: host }), function () {
-        connectButton.classList.add('is-loading');
-        connectButton.textContent = Homey.__('pair.connecting');
+        buttonBusy(connectButton, true);
       }, function () {
-        connectButton.classList.remove('is-loading');
-        connectButton.textContent = Homey.__('pair.connect');
+        buttonBusy(connectButton, false);
       }, function (err) {
         showError(err.message, connectButton, 'beforebegin');
         if (err.code === 'auth') {
