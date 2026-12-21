@@ -15,6 +15,7 @@
   @keyframes ams-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .ams-spinner { animation: none; } }
 
+  /* hy-nostyle on the reader rows and links turns off Homey's old button style, which wins over ours. */
   .ams-readers { list-style: none; margin: 0 0 16px; padding: 0; }
   .ams-readers li + li { margin-top: 8px; }
   .ams-reader {
@@ -61,8 +62,8 @@
   </p>
   <ul id="readers" class="ams-readers" hidden></ul>
   <div class="ams-links">
-    <button type="button" id="show-manual" class="ams-link" data-i18n="pair.other_address" hidden></button>
-    <button type="button" id="search-again" class="ams-link" data-i18n="pair.search_again" hidden></button>
+    <button type="button" id="show-manual" class="ams-link hy-nostyle" data-i18n="pair.other_address" hidden></button>
+    <button type="button" id="search-again" class="ams-link hy-nostyle" data-i18n="pair.search_again" hidden></button>
   </div>
 
   <div id="manual" hidden>
@@ -239,7 +240,7 @@
     function readerRow(reader) {
       var row = document.createElement('button');
       row.type = 'button';
-      row.className = 'ams-reader';
+      row.className = 'ams-reader hy-nostyle';
       var text = document.createElement('span');
       text.className = 'ams-reader-text';
       var name = document.createElement('span');
