@@ -28,6 +28,7 @@
     "timeout": "No answer from __host__. Check the IP address, and that the reader is powered and on the same network as Homey.",
     "unreachable": "Could not reach __host__. Check the IP address, and that the reader is powered and on the same network as Homey.",
     "auth": "Wrong username or password for the reader's web page.",
+    "auth_device": "The reader needs the right username and password. Enter them in the device settings.",
     "not_reader": "__host__ answered, but does not look like an AMS reader.",
     "old_firmware": "The reader at __host__ runs old firmware. Update it to version 2.4 or newer on the reader's web page, then try again.",
     "auth_required": "__host__ is password protected. Enter the username and password you use for the reader's web page.",

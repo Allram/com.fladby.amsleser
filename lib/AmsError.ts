@@ -11,8 +11,9 @@ export class AmsError extends Error {
     this.host = host;
   }
 
-  // The message for the user, in Homey's language.
+  // The message shown on the device, in Homey's language. Pairing has its own text for a wrong login.
   localize(homey: { __: (key: string, tags?: object) => string }): string {
-    return homey.__(`errors.${this.code}`, { host: this.host });
+    const key = this.code === 'auth' ? 'auth_device' : this.code;
+    return homey.__(`errors.${key}`, { host: this.host });
   }
 }
