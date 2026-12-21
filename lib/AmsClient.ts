@@ -47,9 +47,11 @@ const TIMEOUT_MS = 10000;
 export class AmsClient {
   private readonly host: string;
   private readonly headers: Record<string, string> = {};
+  private readonly timeoutMs: number;
 
-  constructor(host: string, username = '', password = '') {
+  constructor(host: string, username = '', password = '', timeoutMs = TIMEOUT_MS) {
     this.host = host;
+    this.timeoutMs = timeoutMs;
     if (username) this.headers.Authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
   }
 
@@ -61,16 +63,34 @@ export class AmsClient {
     return this.getJson<AmsSysinfo>('/sysinfo.json');
   }
 
+  // The deadline is raced against the whole request: on Node 22, fetch loses an abort signal
+  // once the headers are in, so an answer that stops halfway would hang for minutes.
   private async getJson<T>(path: string): Promise<T> {
+    const controller = new AbortController();
+    let timer: NodeJS.Timeout | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      // eslint-disable-next-line homey-app/global-timers -- cleared when the request is done
+      timer = setTimeout(() => {
+        reject(new AmsError('timeout', this.host));
+        controller.abort();
+      }, this.timeoutMs);
+    });
+    try {
+      return await Promise.race([this.request<T>(path, controller.signal), deadline]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async request<T>(path: string, signal: AbortSignal): Promise<T> {
     let res: Response;
     try {
       res = await fetch(`http://${this.host}${path}`, {
         // The firmware never redirects these endpoints; following one could take the login elsewhere.
-        headers: this.headers, redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS),
+        headers: this.headers, redirect: 'error', signal,
       });
     } catch (err) {
-      const { name } = (err as Error);
-      throw new AmsError(name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'unreachable', this.host, err as Error);
+      throw new AmsError('unreachable', this.host, err as Error);
     }
     if (res.status === 401) throw new AmsError('auth', this.host);
     if (!res.ok) throw new AmsError('not_reader', this.host);
