@@ -1,3 +1,4 @@
+import { isIPv4 } from 'node:net';
 import Homey from 'homey';
 import { AmsClient, AmsData, cleanHost } from '../../lib/AmsClient';
 import { AmsError } from '../../lib/AmsError';
@@ -65,14 +66,15 @@ class AmsReaderDevice extends Homey.Device {
   // an address the user entered; without one, the new address must answer as the same reader.
   private async updateAddress(address: string) {
     if (!address) return;
-    if (address === cleanHost(this.getSetting('address'))) {
+    const stored = cleanHost(this.getSetting('address'));
+    // A host name the user typed may still lead to the reader. It is asked there, with its login,
+    // which only goes to the address the user chose.
+    if (address === stored || (!isIPv4(stored.replace(/:\d+$/, '')) && await this.isThisReader(this.client))) {
       await this.unsetWarning().catch(this.error);
       return;
     }
     if (await this.keepForLogin(address)) return;
-    const sysinfo = await new AmsClient(address).getSysinfo().catch(() => undefined);
-    const { id } = this.getData();
-    if (!sysinfo || (sysinfo.chipId !== id && sysinfo.mac !== id)) {
+    if (!await this.isThisReader(new AmsClient(address))) {
       this.log('Ignored', address, '- does not answer as this reader');
       return;
     }
@@ -81,6 +83,12 @@ class AmsReaderDevice extends Homey.Device {
     this.log('Reader moved to', address);
     await this.setSettings({ address });
     this.restart(this.getSettings());
+  }
+
+  private async isThisReader(client: AmsClient): Promise<boolean> {
+    const sysinfo = await client.getSysinfo().catch(() => undefined);
+    const { id } = this.getData();
+    return sysinfo !== undefined && (sysinfo.chipId === id || sysinfo.mac === id);
   }
 
   private async keepForLogin(address: string): Promise<boolean> {

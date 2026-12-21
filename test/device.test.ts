@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { AmsClient } from '../lib/AmsClient';
 import { fakeDevice } from './homey';
 import { booting, reading } from './reading';
+import { serve } from './server';
 
 test('the meter counter stays while the reader estimates it after a restart', async () => {
   const { device, values } = fakeDevice({ values: { 'meter_power.imported': 1000 } });
@@ -76,4 +78,27 @@ test('a capacity step that changed while the app was down is reported', async ()
   await device.onInit();
   await device.update(reading());
   assert.deepEqual(log.triggers.filter(([id]) => id === 'threshold_changed').map(([, tokens]) => tokens), [{ threshold: 5 }]);
+});
+
+test('a host name that still reaches the reader is left alone', async () => {
+  const host = await serve((req, res) => {
+    res.end(JSON.stringify({ chipId: 'chip-1' }));
+  });
+  const name = host.replace('127.0.0.1', 'localhost');
+  for (const username of ['', 'u']) {
+    const { device, settings, log } = fakeDevice({ settings: { address: name, username } });
+    device.client = new AmsClient(name, username);
+    device.restart = () => {};
+    await device.updateAddress('192.168.1.77');
+    assert.equal(settings.address, name);
+    assert.deepEqual(log.warnings, []);
+  }
+});
+
+test('a reader with a login is not moved when its host name stops answering', async () => {
+  const { device, settings, log } = fakeDevice({ settings: { address: 'ams-gone.invalid', username: 'u' } });
+  device.client = new AmsClient('ams-gone.invalid', 'u');
+  await device.updateAddress('192.168.1.77');
+  assert.equal(settings.address, 'ams-gone.invalid');
+  assert.equal(log.warnings.length, 1);
 });
