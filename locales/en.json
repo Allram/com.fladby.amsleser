@@ -17,6 +17,7 @@
     "search_again": "Search again",
     "connecting_to": "Connecting to __name__ …",
     "address_missing": "Enter the address of the reader first.",
+    "username_missing": "Enter the reader's username.",
     "found_one_short": "Found one AMS reader on your network.",
     "found_many_short": "Found __count__ AMS readers on your network.",
     "login_needed": "The reader needs a username and password.",

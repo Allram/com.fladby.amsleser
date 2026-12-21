@@ -27,3 +27,19 @@ test('connect refuses what is not a reader, and old firmware', async () => {
   assert.equal(await code(reading(), {}), 'not_reader');
   assert.equal(await code({ i: 500, u1: 230 }), 'old_firmware');
 });
+
+test('a password protected reader is listed, and asks for its login', async () => {
+  const host = await serve((req, res) => {
+    if (!req.headers.authorization) res.writeHead(401).end();
+    else res.end(JSON.stringify(req.url === '/sysinfo.json' ? sysinfo : reading()));
+  });
+  const { discover, connect } = await fakeDriver({
+    discovered: { 'amsreader-mdns': [{ address: host, id: 'ams-1a2b' }] },
+  });
+  assert.deepEqual(await discover(), [{ address: host, ssdpId: undefined, name: 'ams-1a2b' }]);
+  assert.equal((await connect({ address: host, discovered: true, name: 'ams-1a2b' })).error.code, 'auth_required');
+  const device = await connect({
+    address: host, discovered: true, username: 'u', password: 'p',
+  });
+  assert.equal(device.data.id, 'chip-1');
+});

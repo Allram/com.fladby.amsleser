@@ -17,6 +17,7 @@
     "search_again": "Søk på nytt",
     "connecting_to": "Kobler til __name__ …",
     "address_missing": "Skriv inn adressen til leseren først.",
+    "username_missing": "Skriv inn brukernavnet til leseren.",
     "found_one_short": "Fant én AMS-leser på nettverket.",
     "found_many_short": "Fant __count__ AMS-lesere på nettverket.",
     "login_needed": "Leseren trenger brukernavn og passord.",

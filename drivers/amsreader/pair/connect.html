@@ -339,6 +339,13 @@
       var active = document.activeElement;
       var fromLogin = login.contains(active) || (event.submitter === loginConnect && !manual.contains(active));
       if (loginFor && fromLogin) {
+        // Without a username the reader answers as before, which would move the login away.
+        if (!username.value.trim()) {
+          markInvalid([username]);
+          showError(Homey.__('pair.username_missing'), loginConnect, 'beforebegin');
+          username.focus();
+          return;
+        }
         var reader = loginFor;
         connect({
           address: reader.address,

@@ -41,19 +41,33 @@ class AmsReaderDriver extends Homey.Driver {
 
   async onPair(session: Homey.Driver.PairSession) {
     // Readers found with SSDP (the driver's strategy, which also follows a reader to a new IP)
-    // and mDNS, for the list on the pairing page. Only addresses that answer /sysinfo.json are
-    // kept, since the mDNS search for http services also finds other devices named ams-*.
+    // and mDNS, for the list on the pairing page. Only addresses that answer /sysinfo.json, or ask
+    // for a login there, are kept, since the mDNS search for http services also finds other
+    // devices named ams-*.
     // A reader found at several addresses is listed once, by IPv4 when it has one. IPv6
     // link-local addresses are left out, as they need a zone to be reached.
     session.setHandler('discover', async () => {
-      const found = new Map<string, string | undefined>();
-      for (const result of this.discoveryResults('amsreader-mdns')) found.set(result.address, undefined);
-      for (const result of this.discoveryResults('amsreader')) found.set(result.address, result.id);
+      // The mDNS id is the device's name; the SSDP id is what follows a reader to a new address.
+      const found = new Map<string, { name?: string; ssdpId?: string }>();
+      for (const result of this.discoveryResults('amsreader-mdns')) found.set(result.address, { name: result.id });
+      for (const result of this.discoveryResults('amsreader')) {
+        found.set(result.address, { ...found.get(result.address), ssdpId: result.id });
+      }
       const readers = new Map<string, Reader>();
       await Promise.all([...found]
         .filter(([address]) => !address.toLowerCase().startsWith('fe80:'))
-        .map(async ([address, ssdpId]) => {
-          const sysinfo = await new AmsClient(address).getSysinfo().catch(() => undefined);
+        .map(async ([address, { name, ssdpId }]) => {
+          let sysinfo;
+          try {
+            sysinfo = await new AmsClient(address).getSysinfo();
+          } catch (err) {
+            // A password protected reader tells nothing about itself, so it is listed by its
+            // address. Connecting then asks for the login.
+            if (err instanceof AmsError && err.code === 'auth') {
+              readers.set(address, { address, ssdpId, name: name || address });
+            }
+            return;
+          }
           if (!sysinfo?.chipId) return;
           // The SSDP id stays with the address that answered with it, so a device that copies
           // another reader's chipId cannot lend that reader its own id. Two IPv4 addresses with
