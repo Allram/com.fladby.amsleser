@@ -49,3 +49,31 @@ test('empty power per phase is removed only when the meter never has sent any', 
   await had.device.syncCapabilities(new Set(['measure_current.l2']), false, silent);
   assert.deepEqual(had.log.removed, []);
 });
+
+test('the hour usage card does not start again when the app restarts', async () => {
+  // What the triggers got as previous, for a device that had `stored` when the app started.
+  const fired = async (stored: number | undefined, usage: number) => {
+    const { device, log } = fakeDevice({ values: stored === undefined ? {} : { ams_hour_usage: stored } });
+    device.restart = () => {};
+    await device.onInit();
+    await device.update(reading({
+      ea: {
+        x: 4.2, t: 5, h: { u: usage, p: 0 }, d: { u: 12, p: 0 },
+      },
+    }));
+    return log.triggers.filter(([id]) => id === 'hour_usage_exceeded').map(([, , state]) => state.previous);
+  };
+  assert.deepEqual(await fired(2.4, 2.4), []);
+  assert.deepEqual(await fired(2.0, 2.6), [2.0]);
+  assert.deepEqual(await fired(3.0, 0.2), [0]);
+  // A new device does not know what has been reported already.
+  assert.deepEqual(await fired(undefined, 2.4), []);
+});
+
+test('a capacity step that changed while the app was down is reported', async () => {
+  const { device, log } = fakeDevice({ values: { ams_threshold: 10 } });
+  device.restart = () => {};
+  await device.onInit();
+  await device.update(reading());
+  assert.deepEqual(log.triggers.filter(([id]) => id === 'threshold_changed').map(([, tokens]) => tokens), [{ threshold: 5 }]);
+});

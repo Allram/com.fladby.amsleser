@@ -26,6 +26,9 @@ class AmsReaderDevice extends Homey.Device {
     for (const cap of this.driver.manifest.capabilities as string[]) {
       if (!OPTIONAL_CAPABILITIES.includes(cap) && !this.hasCapability(cap)) await this.addCapability(cap);
     }
+    // Homey keeps the values over a restart, so what was reported before it is not reported again.
+    this.lastHourUsage = this.getCapabilityValue('ams_hour_usage') ?? undefined;
+    this.lastThreshold = this.getCapabilityValue('ams_threshold') ?? undefined;
     this.restart(this.getSettings());
   }
 
@@ -180,9 +183,12 @@ class AmsReaderDevice extends Homey.Device {
     if (!eaReady(d)) return;
 
     const usage = d.ea.h.u;
-    // A lower value than last time means a new hour has started.
-    const previous = this.lastHourUsage !== undefined && usage >= this.lastHourUsage ? this.lastHourUsage : 0;
-    if (usage > previous) await this.trigger('hour_usage_exceeded', { usage }, { usage, previous });
+    // A lower value than last time means a new hour has started. A device that has no last value
+    // does not know what this hour has passed already.
+    if (this.lastHourUsage !== undefined) {
+      const previous = usage >= this.lastHourUsage ? this.lastHourUsage : 0;
+      if (usage > previous) await this.trigger('hour_usage_exceeded', { usage }, { usage, previous });
+    }
     this.lastHourUsage = usage;
 
     if (this.lastThreshold !== undefined && d.ea.t !== this.lastThreshold) {
