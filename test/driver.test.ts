@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fakeDriver } from './homey';
+import { fakeDevice, fakeDriver } from './homey';
 import { reading } from './reading';
 import { serve } from './server';
 
@@ -36,10 +36,22 @@ test('a password protected reader is listed, and asks for its login', async () =
   const { discover, connect } = await fakeDriver({
     discovered: { 'amsreader-mdns': [{ address: host, id: 'ams-1a2b' }] },
   });
-  assert.deepEqual(await discover(), [{ address: host, ssdpId: undefined, name: 'ams-1a2b' }]);
+  assert.deepEqual((await discover()).readers, [{ address: host, ssdpId: undefined, name: 'ams-1a2b' }]);
   assert.equal((await connect({ address: host, discovered: true, name: 'ams-1a2b' })).error.code, 'auth_required');
   const device = await connect({
     address: host, discovered: true, username: 'u', password: 'p',
   });
   assert.equal(device.data.id, 'chip-1');
+});
+
+test('readers that are already added are counted, not listed', async () => {
+  const open = await reader();
+  const locked = await serve((req, res) => {
+    res.writeHead(401).end();
+  });
+  const { discover } = await fakeDriver({
+    discovered: { amsreader: [{ address: open, id: 'uuid:1' }, { address: locked, id: 'uuid:2' }] },
+    devices: [fakeDevice(), fakeDevice({ settings: { address: locked } })],
+  });
+  assert.deepEqual(await discover(), { readers: [], added: 2 });
 });

@@ -109,6 +109,8 @@
     var busy = false;
     var searching = false;
     var found = 0;
+    // Found readers that are added already, and so not listed.
+    var added = 0;
     // The found reader the login under its row is for; null while the login is in the manual form.
     var loginFor = null;
 
@@ -142,7 +144,7 @@
     // The status line after a search or a failed connect: what was found, without asking for a
     // tap that was just made.
     function settledStatus(afterFailure) {
-      if (!found) return Homey.__('pair.none_found');
+      if (!found) return Homey.__(added ? 'pair.only_added' : 'pair.none_found');
       var key = found === 1 ? 'pair.found_one' : 'pair.found_many';
       return Homey.__(afterFailure ? key + '_short' : key, { count: found });
     }
@@ -281,10 +283,12 @@
     // Found readers come first, one row each. The manual entry opens on request, or straight
     // away when none were found. A new search is always on offer, for a reader that was still
     // starting or has moved to a new address.
-    function showReaders(readers) {
+    function showReaders(result) {
+      var readers = result.readers;
       setSearching(false);
       searchAgain.hidden = false;
-      found = readers ? readers.length : 0;
+      found = readers.length;
+      added = result.added;
       setStatus(settledStatus(false), false);
       if (!found) {
         openManual();
@@ -307,8 +311,8 @@
       readerList.textContent = '';
       readerList.hidden = true;
       setStatus(Homey.__('pair.searching'), true);
-      Homey.emit('discover').catch(function () { return []; }).then(function (readers) {
-        showReaders(readers);
+      Homey.emit('discover').catch(function () { return { readers: [], added: 0 }; }).then(function (result) {
+        showReaders(result);
         // The button that was pressed hid itself, so focus goes on to what the search found.
         if (!moveFocus) return;
         var first = readerList.querySelector('.ams-reader');

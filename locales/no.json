@@ -4,6 +4,7 @@
     "found_one": "Fant én AMS-leser på nettverket. Trykk på den for å legge den til.",
     "found_many": "Fant __count__ AMS-lesere på nettverket. Trykk på den du vil legge til.",
     "none_found": "Fant ingen AMS-lesere automatisk. Skriv inn adressen under.",
+    "only_added": "AMS-leserne på nettverket er allerede lagt til. Skriv inn adressen under for å legge til en annen.",
     "other_address": "Bruk en annen adresse",
     "intro": "Se etter en enhet som heter «ams-…» i ruteren eller ruterappen, under tilkoblede enheter.",
     "address": "IP-adresse eller vertsnavn",

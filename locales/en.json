@@ -4,6 +4,7 @@
     "found_one": "Found one AMS reader on your network. Tap it to add it.",
     "found_many": "Found __count__ AMS readers on your network. Tap the reader to add.",
     "none_found": "No AMS readers were found automatically. Enter the address below.",
+    "only_added": "The AMS readers on your network are already added. Enter the address below to add another.",
     "other_address": "Use another address",
     "intro": "Look in your router or its app for a device named “ams-…”, under connected devices.",
     "address": "IP address or host name",

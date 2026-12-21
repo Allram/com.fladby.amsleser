@@ -54,6 +54,11 @@ class AmsReaderDriver extends Homey.Driver {
         found.set(result.address, { ...found.get(result.address), ssdpId: result.id });
       }
       const readers = new Map<string, Reader>();
+      // Readers that are devices already are left out of the list and only counted.
+      const devices: Homey.Device[] = this.getDevices();
+      const ids = devices.map((device) => device.getData().id);
+      const addresses = devices.map((device) => cleanHost(device.getSetting('address')));
+      let added = 0;
       await Promise.all([...found]
         .filter(([address]) => !address.toLowerCase().startsWith('fe80:'))
         .map(async ([address, { name, ssdpId }]) => {
@@ -64,11 +69,16 @@ class AmsReaderDriver extends Homey.Driver {
             // A password protected reader tells nothing about itself, so it is listed by its
             // address. Connecting then asks for the login.
             if (err instanceof AmsError && err.code === 'auth') {
-              readers.set(address, { address, ssdpId, name: name || address });
+              if (addresses.includes(address)) added++;
+              else readers.set(address, { address, ssdpId, name: name || address });
             }
             return;
           }
           if (!sysinfo?.chipId) return;
+          if (ids.includes(sysinfo.chipId) || ids.includes(sysinfo.mac)) {
+            added++;
+            return;
+          }
           // The SSDP id stays with the address that answered with it, so a device that copies
           // another reader's chipId cannot lend that reader its own id. Two IPv4 addresses with
           // the same chipId are both listed, so a copy cannot hide the real reader either.
@@ -80,7 +90,7 @@ class AmsReaderDriver extends Homey.Driver {
             readers.set(`${sysinfo.chipId}@${address}`, reader);
           }
         }));
-      return [...readers.values()];
+      return { readers: [...readers.values()], added };
     });
 
     // Tests the connection and returns the device for Homey.createDevice() on the pairing page,
