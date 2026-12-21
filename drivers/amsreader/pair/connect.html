@@ -309,13 +309,15 @@
       hideError();
       closeLogin();
       searchAgain.hidden = true;
+      showManual.hidden = !manual.hidden;
       readerList.textContent = '';
       readerList.hidden = true;
       setStatus(Homey.__('pair.searching'), true);
       Homey.emit('discover').catch(function () { return { readers: [], added: 0 }; }).then(function (result) {
         showReaders(result);
-        // The button that was pressed hid itself, so focus goes on to what the search found.
-        if (!moveFocus) return;
+        // The button that was pressed hid itself, so focus goes on to what the search found,
+        // unless an address is being typed.
+        if (!moveFocus || manual.contains(document.activeElement)) return;
         var first = readerList.querySelector('.ams-reader');
         if (first) first.focus();
         else address.focus();
