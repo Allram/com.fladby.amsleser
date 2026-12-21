@@ -129,15 +129,22 @@
 
     function markInvalid(fields) {
       [address, username, password].forEach(function (field) {
-        if (fields.indexOf(field) === -1) field.removeAttribute('aria-invalid');
-        else field.setAttribute('aria-invalid', 'true');
+        var invalid = fields.indexOf(field) !== -1;
+        if (invalid) field.setAttribute('aria-invalid', 'true');
+        else field.removeAttribute('aria-invalid');
+        // The error comes before the field's own hint.
+        var ids = (field.getAttribute('aria-describedby') || '').split(' ')
+          .filter(function (id) { return id && id !== 'error'; });
+        if (invalid) ids.unshift('error');
+        if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+        else field.removeAttribute('aria-describedby');
       });
     }
 
     function hideError() {
       errorBox.hidden = true;
       markInvalid([]);
-      Array.prototype.forEach.call(readerList.querySelectorAll('[aria-describedby]'), function (row) {
+      Array.prototype.forEach.call(readerList.querySelectorAll('.ams-reader[aria-describedby]'), function (row) {
         row.removeAttribute('aria-describedby');
       });
     }
