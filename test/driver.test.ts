@@ -17,3 +17,13 @@ test('connect takes an address pasted from the browser and stores it clean', asy
   const device = await connect({ address: ` http://${host}/ ` });
   assert.equal(device.settings.address, host);
 });
+
+test('connect refuses what is not a reader, and old firmware', async () => {
+  const { connect } = await fakeDriver();
+  const code = async (data: object, info: object = sysinfo) => (
+    await connect({ address: await reader(data, info) })
+  ).error?.code;
+  assert.equal(await code({}, {}), 'not_reader');
+  assert.equal(await code(reading(), {}), 'not_reader');
+  assert.equal(await code({ i: 500, u1: 230 }), 'old_firmware');
+});

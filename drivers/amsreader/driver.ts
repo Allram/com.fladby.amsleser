@@ -81,6 +81,8 @@ class AmsReaderDriver extends Homey.Driver {
       try {
         sysinfo = await client.getSysinfo();
         await client.getData();
+        // Without an id there is nothing to tell this reader from another by.
+        if (!sysinfo?.chipId && !sysinfo?.mac) throw new AmsError('not_reader', cleanHost(address));
       } catch (err) {
         if (!(err instanceof AmsError)) throw err;
         const code = pairErrorCode(err, discovered, username !== '');
@@ -89,7 +91,7 @@ class AmsReaderDriver extends Homey.Driver {
       return {
         // A reader picked from the list keeps the name it was listed with, so two readers differ.
         name: (discovered && sysinfo.hostname) || this.homey.__('pair.default_name'),
-        data: { id: sysinfo.chipId || sysinfo.mac || host },
+        data: { id: sysinfo.chipId || sysinfo.mac },
         store: { ssdpId },
         settings: { address: host, username, password },
       };

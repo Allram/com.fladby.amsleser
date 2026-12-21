@@ -60,8 +60,12 @@ export class AmsClient {
     if (username) this.headers.Authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
   }
 
-  getData(): Promise<AmsData> {
-    return this.getJson<AmsData>('/data.json');
+  async getData(): Promise<AmsData> {
+    // i is the import power, which firmware also sent before it had l1 and w.
+    const data = await this.getJson<Partial<AmsData> & { i?: unknown } | null>('/data.json');
+    if (!data?.l1 && data?.i === undefined) throw new AmsError('not_reader', this.host);
+    if (!data.l1 || data.w === undefined) throw new AmsError('old_firmware', this.host);
+    return data as AmsData;
   }
 
   getSysinfo(): Promise<AmsSysinfo> {

@@ -1,5 +1,5 @@
 // What went wrong talking to the reader, as a key under "errors" in the locales.
-export type AmsErrorCode = 'timeout' | 'unreachable' | 'auth' | 'not_reader';
+export type AmsErrorCode = 'timeout' | 'unreachable' | 'auth' | 'not_reader' | 'old_firmware';
 
 export class AmsError extends Error {
   readonly code: AmsErrorCode;

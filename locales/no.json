@@ -27,6 +27,7 @@
     "unreachable": "Fikk ikke kontakt med __host__. Sjekk IP-adressen, og at leseren har strøm og er på samme nettverk som Homey.",
     "auth": "Feil brukernavn eller passord for nettsiden til leseren.",
     "not_reader": "__host__ svarte, men ser ikke ut som en AMS-leser.",
+    "old_firmware": "Leseren på __host__ har gammel fastvare. Oppdater den til versjon 2.4 eller nyere på nettsiden til leseren, og prøv igjen.",
     "auth_required": "__host__ er passordbeskyttet. Skriv inn brukernavnet og passordet du bruker på nettsiden til leseren.",
     "found_unreachable": "__host__ ble funnet på nettverket, men svarte ikke nå. Vent litt og prøv igjen, eller sjekk at leseren har strøm."
   },
