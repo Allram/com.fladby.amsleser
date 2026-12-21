@@ -170,4 +170,13 @@ test('nothing used today is left out right after a boot, also on the lowest capa
   assert.equal(early.has('ams_threshold'), false);
   // Past the wait, nothing used is what the reader has measured, such as after midnight.
   assert.equal(lowest(100000).get('ams_day_import'), 0);
+  // Export without import is a day the reader has worked out, as with solar panels.
+  const sunny = asMap(data({
+    u: 600,
+    ea: {
+      x: 2.1, t: 5, h: { u: 0, p: 0.4 }, d: { u: 0, p: 3.2 },
+    },
+  }));
+  assert.equal(sunny.get('ams_day_import'), 0);
+  assert.equal(sunny.get('ams_day_export'), 3.2);
 });

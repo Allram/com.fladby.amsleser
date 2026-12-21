@@ -29,9 +29,10 @@ const BOOT_WAIT_S = 4200;
 
 // After a boot the reader reports the lowest capacity step and nothing used until its clock is set
 // and it has worked them out. A step it has worked out is never below the month's average. On the
-// lowest step only nothing used today shows it, so right after a boot that is not taken as measured.
+// lowest step only nothing used or produced today shows it, so right after a boot that is not taken
+// as measured.
 export function eaReady(d: AmsData): d is AmsData & { ea: AmsEnergy } {
-  return d.ea !== undefined && hasTotal(d) && d.ea.x <= d.ea.t && !(d.ea.d.u === 0 && d.u < BOOT_WAIT_S);
+  return d.ea !== undefined && hasTotal(d) && d.ea.x <= d.ea.t && !(d.ea.d.u === 0 && d.ea.d.p === 0 && d.u < BOOT_WAIT_S);
 }
 
 // HAN status from /data.json: 1 data within 15 s, 2 within 30 s or waiting for the first frame
