@@ -24,10 +24,14 @@ function hasTotal(d: AmsData): boolean {
   return hasPhases(d) || d.w !== 0;
 }
 
-// After a boot the reader reports the lowest capacity step and nothing used until it has worked
-// them out. A step it has worked out is never below the month's average.
+// Seconds of uptime within which an empty value may only mean that the reader has just booted.
+const BOOT_WAIT_S = 4200;
+
+// After a boot the reader reports the lowest capacity step and nothing used until its clock is set
+// and it has worked them out. A step it has worked out is never below the month's average. On the
+// lowest step only nothing used today shows it, so right after a boot that is not taken as measured.
 export function eaReady(d: AmsData): d is AmsData & { ea: AmsEnergy } {
-  return d.ea !== undefined && hasTotal(d) && d.ea.x <= d.ea.t;
+  return d.ea !== undefined && hasTotal(d) && d.ea.x <= d.ea.t && !(d.ea.d.u === 0 && d.u < BOOT_WAIT_S);
 }
 
 // HAN status from /data.json: 1 data within 15 s, 2 within 30 s or waiting for the first frame
@@ -65,7 +69,7 @@ export function estimateL2Current(d: AmsData): number {
 // would make Homey Energy see a reset. 70 minutes of uptime covers the wait, also for a new meter
 // that starts lower. Without an earlier value, up to 108 kW since boot counts as the estimate.
 export function counterReady(d: AmsData, previous?: number | null): boolean {
-  const estimate = d.u < 4200 && (previous == null ? d.ic < d.u * 0.03 : d.ic < previous - 1);
+  const estimate = d.u < BOOT_WAIT_S && (previous == null ? d.ic < d.u * 0.03 : d.ic < previous - 1);
   return d.ic > 0 && !estimate;
 }
 

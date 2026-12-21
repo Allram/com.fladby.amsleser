@@ -155,3 +155,19 @@ test('the month average has two decimals, from the peaks', () => {
   assert.equal(monthMax(), 3.1);
   assert.equal(monthMax([0, 0, 0]), 3.1);
 });
+
+test('nothing used today is left out right after a boot, also on the lowest capacity step', () => {
+  // The month's average is within the step, so only the empty day total gives the boot away.
+  const lowest = (u: number) => asMap(data({
+    u,
+    ea: {
+      x: 2.1, t: 5, h: { u: 0, p: 0 }, d: { u: 0, p: 0 },
+    },
+  }));
+  const early = lowest(12);
+  assert.equal(early.has('ams_day_import'), false);
+  assert.equal(early.has('ams_hour_usage'), false);
+  assert.equal(early.has('ams_threshold'), false);
+  // Past the wait, nothing used is what the reader has measured, such as after midnight.
+  assert.equal(lowest(100000).get('ams_day_import'), 0);
+});
