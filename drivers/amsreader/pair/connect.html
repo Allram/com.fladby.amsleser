@@ -31,6 +31,8 @@
   .ams-reader .ams-spinner { width: 18px; height: 18px; }
   /* While one reader connects, the others and the links visibly rest. */
   .ams-reader:disabled:not(.is-busy), .ams-link:disabled { opacity: 0.45; cursor: default; }
+  /* So does "Koble til" while the search runs; the one that is connecting keeps Homey's loading look. */
+  .ams-pair .homey-button-primary-full:disabled:not(.is-loading) { opacity: 0.45; cursor: default; }
 
   .ams-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
   .ams-link {
