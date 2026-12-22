@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fakeDevice, fakeDriver } from './homey';
 import { reading } from './reading';
 import { serve } from './server';
@@ -76,4 +78,14 @@ test('an address that never answers holds up the search for 4 seconds, not 10', 
   const started = Date.now();
   assert.equal((await discover()).readers.length, 1);
   assert.ok(Date.now() - started < 6000);
+});
+
+test('a new reader shows the hour, the month and the step before the values per phase', () => {
+  // The compiled test runs from .homeybuild/test.
+  const read = (path: string) => JSON.parse(readFileSync(join(__dirname, '../..', path), 'utf8'));
+  for (const manifest of [read('drivers/amsreader/driver.compose.json'), read('app.json').drivers[0]]) {
+    const order: string[] = manifest.capabilities;
+    const next = order.indexOf('ams_day_export') + 1;
+    assert.deepEqual(order.slice(next, next + 3), ['ams_hour_usage', 'ams_month_max', 'ams_threshold']);
+  }
 });

@@ -220,15 +220,15 @@
         "meter_power.exported",
         "ams_day_import",
         "ams_day_export",
+        "ams_hour_usage",
+        "ams_month_max",
+        "ams_threshold",
         "measure_voltage.l1",
         "measure_voltage.l2",
         "measure_voltage.l3",
         "measure_current.l1",
         "measure_current.l2",
-        "measure_current.l3",
-        "ams_hour_usage",
-        "ams_month_max",
-        "ams_threshold"
+        "measure_current.l3"
       ],
       "capabilitiesOptions": {
         "meter_power.imported": {
