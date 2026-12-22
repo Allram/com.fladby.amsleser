@@ -1,8 +1,8 @@
 {
   "type": "number",
   "title": {
-    "en": "Capacity step",
-    "no": "Effekttrinn"
+    "en": "Capacity step, upper limit",
+    "no": "Effekttrinn, øvre grense"
   },
   "units": {
     "en": "kW"

@@ -66,8 +66,8 @@
           "name": "threshold",
           "type": "number",
           "title": {
-            "en": "Capacity step in kW",
-            "no": "Effekttrinn i kW"
+            "en": "Capacity step, upper limit in kW",
+            "no": "Effekttrinn, øvre grense i kW"
           },
           "example": 10
         }

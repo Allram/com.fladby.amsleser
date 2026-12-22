@@ -1,8 +1,8 @@
 {
   "type": "number",
   "title": {
-    "en": "Capacity average this month",
-    "no": "Effektsnitt denne måneden"
+    "en": "Average of peak hours",
+    "no": "Snitt av topptimene"
   },
   "units": {
     "en": "kW"

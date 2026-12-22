@@ -9,7 +9,7 @@ This app is not made by or affiliated with Utilitech AS. It talks to the open so
 - The reader becomes the main meter in Homey Energy (imported and exported kWh)
 - Power, also per phase when the meter sends it; negative while solar panels export
 - Voltage and current per phase, with an estimate of the L2 current for meters on IT networks that do not measure it
-- Imported and exported energy today, usage this hour, this month's capacity average and the capacity step from the reader
+- Imported and exported energy today, usage this hour, the average of this month's peak hours and the upper limit of the capacity step from the reader
 - Temperature, when a sensor is connected to the reader
 - Flow cards: contact with the meter lost and restored, usage this hour passed a limit, capacity step changed; conditions for the meter sending data and usage this hour
 - Readers are found with SSDP and mDNS, or added by IP address; readers found with SSDP are followed to a new address

@@ -144,8 +144,8 @@
             "name": "threshold",
             "type": "number",
             "title": {
-              "en": "Capacity step in kW",
-              "no": "Effekttrinn i kW"
+              "en": "Capacity step, upper limit in kW",
+              "no": "Effekttrinn, øvre grense i kW"
             },
             "example": 10
           }
@@ -446,8 +446,8 @@
     "ams_month_max": {
       "type": "number",
       "title": {
-        "en": "Capacity average this month",
-        "no": "Effektsnitt denne måneden"
+        "en": "Average of peak hours",
+        "no": "Snitt av topptimene"
       },
       "units": {
         "en": "kW"
@@ -462,8 +462,8 @@
     "ams_threshold": {
       "type": "number",
       "title": {
-        "en": "Capacity step",
-        "no": "Effekttrinn"
+        "en": "Capacity step, upper limit",
+        "no": "Effekttrinn, øvre grense"
       },
       "units": {
         "en": "kW"
