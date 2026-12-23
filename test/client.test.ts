@@ -103,6 +103,16 @@ test('no answer is a timeout, and an address that cannot be asked is "unreachabl
   }
 });
 
+test('a login written into the address is not used', async () => {
+  let asked = 0;
+  const host = await serve((req, res) => {
+    asked++;
+    res.end(JSON.stringify(reading()));
+  });
+  await assert.rejects(new AmsClient(`u:p@${host}`).getData(), { code: 'unreachable' });
+  assert.equal(asked, 0);
+});
+
 test('a switch of protocols ends the request at once', { timeout: 5000 }, async () => {
   const host = await serve((req) => {
     req.socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n');

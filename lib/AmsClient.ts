@@ -100,6 +100,8 @@ export class AmsClient {
         else fail(REDIRECTS.includes(status) ? 'unreachable' : 'not_reader');
       };
       try {
+        // fetch refused a login written into the address; node:http would send it.
+        if (this.host.includes('@')) throw new Error('a login in the address');
         const request = get(`http://${this.host}${path}`, { headers: this.headers, agent: false, signal }, answer);
         request.on('error', (err) => {
           // What a reader sends after the whole answer does not matter.
