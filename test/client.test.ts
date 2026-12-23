@@ -22,7 +22,7 @@ test('each request has its own connection, without fetch', async () => {
     seen.push(req.headers);
     res.end(JSON.stringify(reading()));
   });
-  // fetch costs about 15 MB more memory on the Homey.
+  // fetch costs about 15 MB more memory (measured on a PC, not on a Homey).
   const { fetch } = globalThis;
   globalThis.fetch = () => Promise.reject(new Error('fetch is not to be used'));
   try {
