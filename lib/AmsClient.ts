@@ -1,7 +1,9 @@
 // HTTP client for the amsreader firmware's web API (github.com/UtilitechAS/amsreader-firmware).
 // /data.json uses the short keys the firmware's own web UI reads; only the ones we use are typed.
 
-import { AmsError } from './AmsError';
+import { get, IncomingMessage } from 'node:http';
+import { text } from 'node:stream/consumers';
+import { AmsError, AmsErrorCode } from './AmsError';
 
 export interface AmsPhase {
   u: number; // voltage (V)
@@ -44,6 +46,7 @@ export interface AmsSysinfo {
 }
 
 const TIMEOUT_MS = 10000;
+const REDIRECTS = [301, 302, 303, 307, 308];
 
 // The host of an address as typed: the browser's address bar gives "http://192.168.1.50/".
 export function cleanHost(address: string): string {
@@ -73,41 +76,42 @@ export class AmsClient {
     return this.getJson<AmsSysinfo>('/sysinfo.json');
   }
 
-  // The deadline is raced against the whole request: on Node 22, fetch loses an abort signal
-  // once the headers are in, so an answer that stops halfway would hang for minutes.
-  private async getJson<T>(path: string): Promise<T> {
-    const controller = new AbortController();
-    let timer: NodeJS.Timeout | undefined;
-    const deadline = new Promise<never>((_, reject) => {
-      // eslint-disable-next-line homey-app/global-timers -- cleared when the request is done
-      timer = setTimeout(() => {
-        reject(new AmsError('timeout', this.host));
-        controller.abort();
-      }, this.timeoutMs);
+  // node:http rather than fetch, which takes about 15 MB more memory. Each request has its own
+  // connection, since the reader serves one client at a time, and the deadline covers the whole
+  // answer. A redirect is never followed: the login only goes to the address the user chose.
+  private getJson<T>(path: string): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      const signal = AbortSignal.timeout(this.timeoutMs);
+      const fail = (code: AmsErrorCode, err?: unknown) => {
+        reject(new AmsError(signal.aborted ? 'timeout' : code, this.host, err as Error | undefined));
+      };
+      let response: IncomingMessage | undefined;
+      const answer = (res: IncomingMessage) => {
+        response = res;
+        const status = res.statusCode ?? 0;
+        if (status >= 200 && status < 300) {
+          text(res)
+            .then((body) => resolve(JSON.parse(body) as T))
+            .catch((err) => fail('not_reader', err));
+          return;
+        }
+        res.resume(); // The status says it all; the body is thrown away.
+        if (status === 401) fail('auth');
+        else fail(REDIRECTS.includes(status) ? 'unreachable' : 'not_reader');
+      };
+      try {
+        const request = get(`http://${this.host}${path}`, { headers: this.headers, agent: false, signal }, answer);
+        request.on('error', (err) => {
+          // What a reader sends after the whole answer does not matter.
+          if (!response?.complete) fail(response ? 'not_reader' : 'unreachable', err);
+        });
+        // A 101 answer closes the request with neither a response nor an error.
+        request.on('close', () => {
+          if (!response) fail('unreachable');
+        });
+      } catch (err) {
+        fail('unreachable', err); // An address that cannot be asked at all.
+      }
     });
-    try {
-      return await Promise.race([this.request<T>(path, controller.signal), deadline]);
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  private async request<T>(path: string, signal: AbortSignal): Promise<T> {
-    let res: Response;
-    try {
-      res = await fetch(`http://${this.host}${path}`, {
-        // The firmware never redirects these endpoints; following one could take the login elsewhere.
-        headers: this.headers, redirect: 'error', signal,
-      });
-    } catch (err) {
-      throw new AmsError('unreachable', this.host, err as Error);
-    }
-    if (res.status === 401) throw new AmsError('auth', this.host);
-    if (!res.ok) throw new AmsError('not_reader', this.host);
-    try {
-      return await res.json() as T;
-    } catch (err) {
-      throw new AmsError('not_reader', this.host, err as Error);
-    }
   }
 }

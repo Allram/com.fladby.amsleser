@@ -25,7 +25,7 @@ platform, and the fact that the reader only offers plain HTTP with Basic authent
 The app runs on the user's Homey. It opens no port of its own: it only makes outgoing HTTP requests to the readers the user added. Anything on the local network can answer discovery or reply as a reader.
 
 ## Identity and roles
-No users or roles in the app; Homey handles who may use it. The reader's own login (HTTP Basic, optional) is entered when pairing and stored as the device settings `username` and `password` (`drivers/amsreader/driver.compose.json`, password field). `lib/AmsClient.ts` adds the `Authorization` header only when a username is set and uses `redirect: 'error'`, so a login is never sent along a redirect. A 401 becomes the `auth` error.
+No users or roles in the app; Homey handles who may use it. The reader's own login (HTTP Basic, optional) is entered when pairing and stored as the device settings `username` and `password` (`drivers/amsreader/driver.compose.json`, password field). `lib/AmsClient.ts` adds the `Authorization` header only when a username is set and asks with `node:http`, which never follows a redirect, so a login is never sent along one. A 401 becomes the `auth` error.
 
 ## Values
 - The reader's username and password (device settings).
