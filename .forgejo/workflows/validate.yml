@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    # Ren dokumentasjon som verken testene, imaget eller stegene her leser, gir ingen ny kjøring. Tagger kjører alltid.
+    paths-ignore:
+      - 'CLAUDE.md'
+      - 'README.md'
+      - 'SECURITY.md'
 
 concurrency:
   group: validate-${{ github.ref }}
